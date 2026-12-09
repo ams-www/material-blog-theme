@@ -4,6 +4,7 @@
 */}}
 {{- $page := .Page -}}
 {{- $image := .Image -}}
+{{- $result := $image | absURL -}}
 {{- $url := urls.Parse $image -}}
 {{- if not (in (slice "http" "https") $url.Scheme) -}}
   {{- $resource := $page.Resources.Get $image -}}
@@ -11,7 +12,7 @@
     {{- $resource = resources.Get $image -}}
   {{- end -}}
   {{- if $resource -}}
-    {{- return $resource.Permalink -}}
+    {{- $result = $resource.Permalink -}}
   {{- end -}}
 {{- end -}}
-{{- return ($image | absURL) -}}
+{{- return $result -}}

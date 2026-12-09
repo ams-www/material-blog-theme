@@ -5,14 +5,14 @@
 */}}
 {{- $description := "" -}}
 {{- if .IsHome -}}
-  {{- $description = site.Params.description | default site.Title -}}
+  {{- $description = site.Params.description -}}
 {{- else -}}
-  {{- $description = .Description | default (.Summary | plainify | htmlUnescape) | default site.Params.description | default site.Title -}}
+  {{- $description = .Description | default (.Summary | plainify | htmlUnescape) | default site.Params.description -}}
 {{- end -}}
 
 {{- $description = $description | plainify | htmlUnescape | replaceRE "\\s+" " " | trim " " -}}
 {{- $limit := int (default 160 site.Params.descriptionLength) -}}
-{{- if gt $limit 0 -}}
+{{- if and (gt $limit 0) $description -}}
   {{- $description = $description | truncate $limit -}}
 {{- end -}}
 

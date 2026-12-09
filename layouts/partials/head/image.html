@@ -4,11 +4,14 @@
 */}}
 {{- $page := .Page -}}
 {{- $image := .Image -}}
-{{- $resource := $page.Resources.Get $image -}}
-{{- if not $resource -}}
-  {{- $resource = resources.Get $image -}}
-{{- end -}}
-{{- if $resource -}}
-  {{- return $resource.Permalink -}}
+{{- $url := urls.Parse $image -}}
+{{- if not (in (slice "http" "https") $url.Scheme) -}}
+  {{- $resource := $page.Resources.Get $image -}}
+  {{- if not $resource -}}
+    {{- $resource = resources.Get $image -}}
+  {{- end -}}
+  {{- if $resource -}}
+    {{- return $resource.Permalink -}}
+  {{- end -}}
 {{- end -}}
 {{- return ($image | absURL) -}}

@@ -45,8 +45,23 @@
   </script>
 {{- else -}}
   {{/* ===== 記事ページ: BlogPosting / Article ===== */}}
+  {{- $imageSource := $page.Params.image -}}
+  {{- if not $imageSource -}}
+    {{- with $page.Params.images -}}
+      {{- if reflect.IsSlice . -}}
+        {{- $imageSource = index . 0 -}}
+      {{- else -}}
+        {{- $imageSource = . -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if not $imageSource -}}
+    {{- $imageSource = site.Params.ogImage -}}
+  {{- end -}}
   {{- $image := "" -}}
-  {{- with $page.Params.images -}}{{- $image = (index . 0) | absURL -}}{{- end -}}
+  {{- with $imageSource -}}
+    {{- $image = partial "head/image.html" (dict "Page" $page "Image" .) -}}
+  {{- end -}}
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -78,7 +93,7 @@
     "publisher": {
       "@type": "Organization",
       "name": {{ site.Params.author | default site.Title }}
-      {{- with site.Params.ogImage | default (and $page.Params.images (index $page.Params.images 0)) }},
+      {{- with $image }},
       "logo": {
         "@type": "ImageObject",
         "url": {{ . | absURL }}

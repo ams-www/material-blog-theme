@@ -1,0 +1,16 @@
+{{/*
+  Stylesheets, icon font and Material Web Components runtime.
+*/}}
+{{- $mdSettings := resources.Get "css/md-settings.css" | minify | fingerprint -}}
+<link rel="stylesheet" href="{{ $mdSettings.RelPermalink }}" integrity="{{ $mdSettings.Data.Integrity }}" crossorigin="anonymous">
+
+{{- $style := resources.Get "css/style.css" | minify | fingerprint -}}
+<link rel="stylesheet" href="{{ $style.RelPermalink }}" integrity="{{ $style.Data.Integrity }}" crossorigin="anonymous">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+
+<script type="module">
+  import 'https://esm.run/@material/web/all.js';
+</script>

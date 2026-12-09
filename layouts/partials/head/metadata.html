@@ -21,8 +21,12 @@
 {{- end }}
 
 {{- $keywords := slice -}}
-{{- range .Params.keywords -}}
-  {{- $keywords = $keywords | append . -}}
+{{- with .Params.keywords -}}
+  {{- if reflect.IsSlice . -}}
+    {{- range . -}}{{- $keywords = $keywords | append . -}}{{- end -}}
+  {{- else -}}
+    {{- $keywords = $keywords | append . -}}
+  {{- end -}}
 {{- end -}}
 {{- range .Params.tags -}}
   {{- $keywords = $keywords | append . -}}
@@ -30,8 +34,12 @@
 {{- range .Params.categories -}}
   {{- $keywords = $keywords | append . -}}
 {{- end -}}
-{{- range site.Params.keywords -}}
-  {{- $keywords = $keywords | append . -}}
+{{- with site.Params.keywords -}}
+  {{- if reflect.IsSlice . -}}
+    {{- range . -}}{{- $keywords = $keywords | append . -}}{{- end -}}
+  {{- else -}}
+    {{- $keywords = $keywords | append . -}}
+  {{- end -}}
 {{- end -}}
 {{- $keywords = uniq $keywords -}}
 {{- with $keywords }}

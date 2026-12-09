@@ -50,7 +50,15 @@
     {{- end -}}
   {{- end -}}
   {{- if not $imageSource -}}
-    {{- $imageSource = site.Params.ogImage -}}
+    {{- with site.Params.images -}}
+      {{- if reflect.IsSlice . -}}
+        {{- $imageSource = index . 0 -}}
+      {{- else -}}
+        {{- $imageSource = . -}}
+      {{- end -}}
+    {{- else -}}
+      {{- $imageSource = site.Params.ogImage -}}
+    {{- end -}}
   {{- end -}}
   {{- $image := "" -}}
   {{- with $imageSource -}}

@@ -10,30 +10,31 @@
 {{- $description := partial "head/description.html" . -}}
 {{- $canonical := .Params.canonicalUrl | default .Permalink -}}
 
-{{- $image := "" -}}
+{{- $imageSource := "" -}}
 {{- with .Params.image -}}
-  {{- $image = . -}}
+  {{- $imageSource = . -}}
 {{- else -}}
   {{- with .Params.images -}}
     {{- if reflect.IsSlice . -}}
-      {{- $image = index . 0 -}}
+      {{- $imageSource = index . 0 -}}
     {{- else -}}
-      {{- $image = . -}}
+      {{- $imageSource = . -}}
     {{- end -}}
   {{- else -}}
     {{- with site.Params.images -}}
       {{- if reflect.IsSlice . -}}
-        {{- $image = index . 0 -}}
+        {{- $imageSource = index . 0 -}}
       {{- else -}}
-        {{- $image = . -}}
+        {{- $imageSource = . -}}
       {{- end -}}
     {{- else -}}
-      {{- $image = site.Params.ogImage -}}
+      {{- $imageSource = site.Params.ogImage -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}
-{{- if $image -}}
-  {{- $image = $image | absURL -}}
+{{- $image := "" -}}
+{{- with $imageSource -}}
+  {{- $image = partial "head/image.html" (dict "Page" $ "Image" .) -}}
 {{- end -}}
 
 {{- $ogType := "website" -}}
@@ -45,7 +46,9 @@
 <meta property="og:title" content="{{ $title }}">
 <meta property="og:type" content="{{ $ogType }}">
 <meta property="og:url" content="{{ $canonical }}">
-<meta property="og:description" content="{{ $description }}">
+{{- with $description }}
+<meta property="og:description" content="{{ . }}">
+{{- end }}
 <meta property="og:locale" content="{{ site.LanguageCode | default site.Language.Lang | default "en_US" }}">
 {{- with $image }}
 <meta property="og:image" content="{{ . }}">
@@ -68,7 +71,9 @@
 
 <meta name="twitter:card" content="{{ if $image }}summary_large_image{{ else }}summary{{ end }}">
 <meta name="twitter:title" content="{{ $title }}">
-<meta name="twitter:description" content="{{ $description }}">
+{{- with $description }}
+<meta name="twitter:description" content="{{ . }}">
+{{- end }}
 {{- with $image }}
 <meta name="twitter:image" content="{{ . }}">
 {{- end }}

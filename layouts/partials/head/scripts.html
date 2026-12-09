@@ -1,0 +1,35 @@
+{{/*
+  Page-level scripts and production-only analytics.
+*/}}
+{{- if hugo.IsProduction }}
+  {{- template "_internal/google_analytics.html" . }}
+{{- end }}
+
+<script>
+  document.documentElement.classList.add('js-enabled');
+</script>
+<style>
+  /* Keep the navigation/list fallback hidden until JavaScript is available. */
+  .js-enabled .main-content-list {
+    display: flex !important;
+  }
+
+  .js-enabled md-list.main-content-list {
+    display: block !important;
+  }
+</style>
+
+<script type="module">
+  window.addEventListener('DOMContentLoaded', () => {
+    const progressBar = document.getElementById('reading-progress');
+    if (!progressBar) return;
+
+    const updateProgress = () => {
+      const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
+      progressBar.value = totalHeight > 0 ? window.scrollY / totalHeight : 0;
+    };
+
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    updateProgress();
+  });
+</script>

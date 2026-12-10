@@ -1,4 +1,4 @@
-- id: back
-  translation: "Back"
-- id: breadcrumbs
-  translation: "Breadcrumbs"
+back:
+  other: "Back"
+breadcrumbs:
+  other: "Breadcrumbs"

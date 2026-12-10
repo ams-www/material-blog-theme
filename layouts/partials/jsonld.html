@@ -1,14 +1,10 @@
 {{/*
-  JSON-LD 構造化データ partial（Schema.org）
-  - ホーム / セクション一覧: WebSite + Organization（可能なら Blog）
-  - 記事ページ (single): Article / BlogPosting + 著者 + 更新日時
-  - 使い方: {{ partial "jsonld.html" . }}（head.html から自動呼び出し）
+  JSON-LD structured data for the home page, collections and articles.
 */}}
 {{- $page := .Page | default . -}}
 {{- $isoDate := "2006-01-02T15:04:05Z07:00" -}}
 
 {{- if $page.IsHome -}}
-  {{/* ===== ホーム: WebSite スキーマ ===== */}}
   {{- $website := dict
     "@context" "https://schema.org"
     "@type" "WebSite"
@@ -22,23 +18,18 @@
     {{- $website = merge $website (dict "publisher" (dict "@type" "Person" "name" .)) -}}
   {{- end -}}
   <script type="application/ld+json">{{ $website | jsonify | safeJS }}</script>
+{{- else if eq $page.Kind "404" -}}
+  {{/* A not-found page is not a collection or an article. */}}
 {{- else if $page.IsNode -}}
-  {{/* ===== 一覧ページ（セクション / ターム）: CollectionPage ===== */}}
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "CollectionPage",
-    "name": {{ $page.Title }},
-    "url": {{ $page.Permalink }},
-    "isPartOf": {
-      "@type": "WebSite",
-      "name": {{ site.Title }},
-      "url": {{ site.Home.Permalink }}
-    }
-  }
-  </script>
+  {{- $collection := dict
+    "@context" "https://schema.org"
+    "@type" "CollectionPage"
+    "name" $page.Title
+    "url" $page.Permalink
+    "isPartOf" (dict "@type" "WebSite" "name" site.Title "url" site.Home.Permalink)
+  -}}
+  <script type="application/ld+json">{{ $collection | jsonify | safeJS }}</script>
 {{- else -}}
-  {{/* ===== 記事ページ: BlogPosting / Article ===== */}}
   {{- $imageSource := $page.Params.image -}}
   {{- if not $imageSource -}}
     {{- with $page.Params.images -}}
@@ -65,7 +56,6 @@
     {{- $image = partial "head/image.html" (dict "Page" $page "Image" .) -}}
   {{- end -}}
 
-  {{/* サイトロゴ（Organization の logo 用）。記事画像とは別物。 */}}
   {{- $logoSource := site.Params.logo | default site.Params.organizationLogo -}}
   {{- $logo := "" -}}
   {{- with $logoSource -}}
@@ -75,44 +65,34 @@
       {{- $logo = . | absURL -}}
     {{- end -}}
   {{- end -}}
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "BlogPosting",
-    "mainEntityOfPage": {
-      "@type": "WebPage",
-      "@id": {{ $page.Permalink }}
-    },
-    "headline": {{ $page.Title }},
-    {{- with $image }}
-    "image": {{ . }},
-    {{- end }}
-    {{- with $page.Description }}
-    "description": {{ . | plainify }},
-    {{- else }}
-    "description": {{ $page.Summary | plainify }},
-    {{- end }}
-    {{- if not $page.Date.IsZero }}
-    "datePublished": "{{ $page.Date.Format $isoDate }}",
-    {{- end }}
-    {{- if not $page.Lastmod.IsZero }}
-    "dateModified": "{{ $page.Lastmod.Format $isoDate }}",
-    {{- end }}
-    "inLanguage": "{{ site.LanguageCode | default site.Language.Lang | default "en" }}",
-    "author": {
-      "@type": "Person",
-      "name": {{ $page.Params.author | default site.Params.author | default site.Title }}
-    },
-    "publisher": {
-      "@type": "Organization",
-      "name": {{ site.Params.author | default site.Title }}
-      {{- with $logo }},
-      "logo": {
-        "@type": "ImageObject",
-        "url": {{ . }}
-      }
-      {{- end }}
-    }
-  }
-  </script>
+
+  {{- $author := dict "@type" "Person" "name" ($page.Params.author | default site.Params.author | default site.Title) -}}
+  {{- $publisher := dict "@type" "Organization" "name" (site.Params.author | default site.Title) -}}
+  {{- with $logo -}}
+    {{- $publisher = merge $publisher (dict "logo" (dict "@type" "ImageObject" "url" .)) -}}
+  {{- end -}}
+  {{- $article := dict
+    "@context" "https://schema.org"
+    "@type" "BlogPosting"
+    "mainEntityOfPage" (dict "@type" "WebPage" "@id" $page.Permalink)
+    "headline" $page.Title
+    "inLanguage" (site.LanguageCode | default site.Language.Lang | default "en")
+    "author" $author
+    "publisher" $publisher
+  -}}
+  {{- with $image -}}
+    {{- $article = merge $article (dict "image" .) -}}
+  {{- end -}}
+  {{- with $page.Description -}}
+    {{- $article = merge $article (dict "description" (. | plainify)) -}}
+  {{- else -}}
+    {{- $article = merge $article (dict "description" ($page.Summary | plainify)) -}}
+  {{- end -}}
+  {{- if not $page.Date.IsZero -}}
+    {{- $article = merge $article (dict "datePublished" ($page.Date.Format $isoDate)) -}}
+  {{- end -}}
+  {{- if not $page.Lastmod.IsZero -}}
+    {{- $article = merge $article (dict "dateModified" ($page.Lastmod.Format $isoDate)) -}}
+  {{- end -}}
+  <script type="application/ld+json">{{ $article | jsonify | safeJS }}</script>
 {{- end -}}

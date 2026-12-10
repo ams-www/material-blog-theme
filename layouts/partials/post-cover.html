@@ -1,0 +1,57 @@
+{{/*
+  記事ページのブログカバー（アイキャッチ画像）。
+
+  優先順位: cover > image > images の先頭要素
+  - cover: 文字列（パス / URL）、または {image, alt, caption, hidden} マップ
+      例: cover = "cover.jpg"
+          [cover] image = "cover.jpg" / alt = "..." / caption = "..."
+  - image: Stack 式の単体画像パラメータ（OGP でも最優先されるもの）
+  - images: 従来の OGP 用リストの先頭要素
+  いずれも記事側のパラメータのみを使う。サイト共通の OGP 画像
+  （site.Params.images / ogImage）は全記事に同じカバーが付くのを避けるため使わない。
+  画像 URL の解決は head/image.html に委譲する（ページバンドル / assets / 外部 URL）。
+  どうしても表示したくない場合は coverHidden = true を設定する。
+*/}}
+{{- if not .Params.coverHidden -}}
+  {{- $cover := .Params.cover -}}
+  {{- $alt := .Title -}}
+  {{- $caption := "" -}}
+  {{- $hidden := false -}}
+  {{- if reflect.IsMap $cover -}}
+    {{- with index $cover "alt" -}}
+      {{- $alt = . -}}
+    {{- end -}}
+    {{- with index $cover "caption" -}}
+      {{- $caption = . -}}
+    {{- end -}}
+    {{- with index $cover "hidden" -}}
+      {{- if . -}}
+        {{- $hidden = true -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $cover = index $cover "image" -}}
+  {{- end -}}
+  {{- if not $cover -}}
+    {{- $cover = .Params.image -}}
+  {{- end -}}
+  {{- if not $cover -}}
+    {{- with .Params.images -}}
+      {{- if reflect.IsSlice . -}}
+        {{- if gt (len .) 0 -}}
+          {{- $cover = index . 0 -}}
+        {{- end -}}
+      {{- else -}}
+        {{- $cover = . -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if and $cover (not $hidden) -}}
+    {{- $src := partial "head/image.html" (dict "Page" . "Image" $cover) -}}
+    <figure class="post-cover">
+      <img src="{{ $src }}" alt="{{ $alt }}" fetchpriority="high" decoding="async">
+      {{- with $caption }}
+      <figcaption class="metadata">{{ . }}</figcaption>
+      {{- end }}
+    </figure>
+  {{- end -}}
+{{- end -}}

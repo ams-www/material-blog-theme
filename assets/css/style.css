@@ -57,6 +57,18 @@ table {
   padding: 0px 0px;
 }
 
+/* ブログカバー: 幅被せのみ。既存の img { max-width: 100% } を活かし、高さは元画像のままにする */
+.post-cover {
+  margin: 16px 0;
+
+  & img {
+    display: block;
+    /* 横長画像の場合に大きすぎないよう上限を設ける（必要に応じて調整） */
+    max-height: 50vh;
+    object-fit: cover;
+  }
+}
+
 .index li {
   border-bottom: 1px dashed var(--md-sys-color-outline-variant);
   margin: 10px 0 10px 0;

@@ -10,8 +10,8 @@
 
 {{- if eq $format "md" -}}
   {{- range $pages -}}
-    <md-list-item type="link" href="{{ .Permalink | relURL }}">
-      <time class="metadata" datetime="{{ .Date }}">{{ .Date | time.Format $dateFormat }}</time>
+<md-list-item type="link" href="{{ .Permalink | relURL }}">
+      <time class="metadata" datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Date | time.Format $dateFormat }}</time>
       <div slot="headline">{{ .Title }}</div>
       <div slot="supporting-text">{{ if $summary }}{{ .Summary | plainify | htmlUnescape | truncate 160 }}{{ end }}</div>
     </md-list-item>

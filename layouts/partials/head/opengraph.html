@@ -1,7 +1,6 @@
 {{/*
   Open Graph and Twitter Card metadata.
-  Supports both the theme's legacy images/ogImage parameters and
-  Stack-style page image/canonicalUrl parameters.
+  Supports the theme's legacy images/ogImage and page image parameters.
 */}}
 {{- $title := site.Title -}}
 {{- if not .IsHome -}}
@@ -49,7 +48,13 @@
 {{- $ogType := "website" -}}
 {{- if .IsPage -}}
   {{- $ogType = "article" -}}
-{{- end }}
+{{- end -}}
+{{- $languageCode := site.LanguageCode | default site.Language.Lang | default "en" -}}
+{{- $localeMap := dict "ja" "ja_JP" "en" "en_US" "fr" "fr_FR" "de" "de_DE" "es" "es_ES" "zh" "zh_CN" -}}
+{{- $locale := replace $languageCode "-" "_" -}}
+{{- with index $localeMap $languageCode -}}
+  {{- $locale = . -}}
+{{- end -}}
 
 <meta property="og:site_name" content="{{ site.Title }}">
 <meta property="og:title" content="{{ $title }}">
@@ -58,7 +63,7 @@
 {{- with $description }}
 <meta property="og:description" content="{{ . }}">
 {{- end }}
-<meta property="og:locale" content="{{ site.LanguageCode | default site.Language.Lang | default "en_US" }}">
+<meta property="og:locale" content="{{ $locale }}">
 {{- with $image }}
 <meta property="og:image" content="{{ . }}">
 {{- end }}

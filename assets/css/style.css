@@ -57,7 +57,7 @@ table {
   padding: 0px 0px;
 }
 
-/* ブログカバー（タイトル直下ワイドバナー） */
+/* ブログカバー（タイトル直下・見切れなし全体表示） */
 .post-cover {
   margin: 20px 0 24px;
 }
@@ -65,8 +65,7 @@ table {
 .post-cover img {
   display: block;
   width: 100%;
-  max-height: 480px;
-  object-fit: cover;
+  height: auto;
   border-radius: 16px;
 }
 

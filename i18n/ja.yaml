@@ -1,4 +1,4 @@
-- id: back
-  translation: "戻る"
-- id: breadcrumbs
-  translation: "パンくずリスト"
+back:
+  other: "戻る"
+breadcrumbs:
+  other: "パンくずリスト"

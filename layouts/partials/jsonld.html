@@ -64,6 +64,17 @@
   {{- with $imageSource -}}
     {{- $image = partial "head/image.html" (dict "Page" $page "Image" .) -}}
   {{- end -}}
+
+  {{/* サイトロゴ（Organization の logo 用）。記事画像とは別物。 */}}
+  {{- $logoSource := site.Params.logo | default site.Params.organizationLogo -}}
+  {{- $logo := "" -}}
+  {{- with $logoSource -}}
+    {{- if resources.Get . -}}
+      {{- $logo = (resources.Get .).Permalink -}}
+    {{- else -}}
+      {{- $logo = . | absURL -}}
+    {{- end -}}
+  {{- end -}}
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -95,10 +106,10 @@
     "publisher": {
       "@type": "Organization",
       "name": {{ site.Params.author | default site.Title }}
-      {{- with $image }},
+      {{- with $logo }},
       "logo": {
         "@type": "ImageObject",
-        "url": {{ . | absURL }}
+        "url": {{ . }}
       }
       {{- end }}
     }

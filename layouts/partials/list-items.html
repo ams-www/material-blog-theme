@@ -1,0 +1,30 @@
+{{/*
+  記事一覧の項目を指定フォーマットで出力する。
+  - Format: "md"    -> md-list-item（Material Web）
+  - Format: "plain" -> ul > li > a（noscript フォールバック）
+*/}}
+{{- $pages := .Pages -}}
+{{- $summary := .Summary -}}
+{{- $dateFormat := .DateFormat -}}
+{{- $format := .Format -}}
+
+{{- if eq $format "md" -}}
+  {{- range $pages -}}
+    <md-list-item type="link" href="{{ .Permalink | relURL }}">
+      <time class="metadata" datetime="{{ .Date }}">{{ .Date | time.Format $dateFormat }}</time>
+      <div slot="headline">{{ .Title }}</div>
+      <div slot="supporting-text">{{ if $summary }}{{ .Summary | plainify | htmlUnescape | truncate 160 }}{{ end }}</div>
+    </md-list-item>
+  {{- end -}}
+{{- else -}}
+  <ul class="fallback-list">
+    {{- range $pages -}}
+      <li>
+        <a href="{{ .Permalink | relURL }}">{{ .Date | time.Format $dateFormat }} - {{ .Title }}</a>
+        {{- if $summary }}
+          <p>{{ .Summary | plainify | htmlUnescape | truncate 160 }}</p>
+        {{- end }}
+      </li>
+    {{- end -}}
+  </ul>
+{{- end -}}

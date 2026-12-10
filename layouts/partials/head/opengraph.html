@@ -11,24 +11,33 @@
 {{- $canonical := .Params.canonicalUrl | default .Permalink -}}
 
 {{- $imageSource := "" -}}
-{{- with .Params.image -}}
-  {{- $imageSource = . -}}
-{{- else -}}
-  {{- with .Params.images -}}
-    {{- if reflect.IsSlice . -}}
-      {{- $imageSource = index . 0 -}}
-    {{- else -}}
-      {{- $imageSource = . -}}
-    {{- end -}}
+{{- with .Params.cover -}}
+  {{- if reflect.IsMap . -}}
+    {{- $imageSource = index . "image" -}}
   {{- else -}}
-    {{- with site.Params.images -}}
+    {{- $imageSource = . -}}
+  {{- end -}}
+{{- end -}}
+{{- if not $imageSource -}}
+  {{- with .Params.image -}}
+    {{- $imageSource = . -}}
+  {{- else -}}
+    {{- with .Params.images -}}
       {{- if reflect.IsSlice . -}}
         {{- $imageSource = index . 0 -}}
       {{- else -}}
         {{- $imageSource = . -}}
       {{- end -}}
     {{- else -}}
-      {{- $imageSource = site.Params.ogImage -}}
+      {{- with site.Params.images -}}
+        {{- if reflect.IsSlice . -}}
+          {{- $imageSource = index . 0 -}}
+        {{- else -}}
+          {{- $imageSource = . -}}
+        {{- end -}}
+      {{- else -}}
+        {{- $imageSource = site.Params.ogImage -}}
+      {{- end -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}

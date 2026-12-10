@@ -14,10 +14,9 @@
 */}}
 {{- if not .Params.coverHidden -}}
   {{- $cover := .Params.cover -}}
-  {{- $alt := .Title -}}
+  {{- $alt := "" -}}
   {{- $caption := "" -}}
-  {{- $hidden := false -}}
-  {{- if reflect.IsMap $cover -}}
+  {{- $hidden := false -}}{{/* */}}  {{- if reflect.IsMap $cover -}}
     {{- with index $cover "alt" -}}
       {{- $alt = . -}}
     {{- end -}}

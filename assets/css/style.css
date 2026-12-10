@@ -57,6 +57,29 @@ table {
   padding: 0px 0px;
 }
 
+/* ブログカバー（タイトル直下・見切れなし全体表示） */
+.post-cover {
+  margin: 20px 0 24px;
+}
+
+.post-cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+}
+
+.post-cover figcaption {
+  margin-top: 8px;
+  text-align: center;
+}
+
+@media (prefers-color-scheme: dark) {
+  .post-cover img {
+    filter: brightness(0.92);
+  }
+}
+
 .index li {
   border-bottom: 1px dashed var(--md-sys-color-outline-variant);
   margin: 10px 0 10px 0;
@@ -182,4 +205,14 @@ table {
 /* ===== Post navigation (prev / next) ===== */
 .post-nav {
   justify-content: space-between;
+}
+
+
+/* ===== Centered page content ===== */
+.main {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 672px;
+  margin-inline: auto;
+  padding-inline: 16px;
 }

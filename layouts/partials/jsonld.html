@@ -9,25 +9,19 @@
 
 {{- if $page.IsHome -}}
   {{/* ===== ホーム: WebSite スキーマ ===== */}}
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    "name": {{ site.Title }},
-    "url": {{ site.Home.Permalink }},
-    {{- $homePages := where site.RegularPages "Type" "in" site.Params.mainSections -}}
-    {{- if gt (len $homePages) 0 -}}
-      {{- $homePage := index $homePages 0 -}}
-    "description": {{ $homePage.Description | default ($homePage.Summary | plainify) }},
-    {{- else -}}
-      {{- with site.Params.description }}"description": {{ . }},{{ end -}}
-    {{- end }}
-    {{- with site.Params.author }}"publisher": {
-      "@type": "Person",
-      "name": {{ . }}
-    }{{ end }}
-  }
-  </script>
+  {{- $website := dict
+    "@context" "https://schema.org"
+    "@type" "WebSite"
+    "name" site.Title
+    "url" site.Home.Permalink
+  -}}
+  {{- with partial "head/description.html" $page -}}
+    {{- $website = merge $website (dict "description" .) -}}
+  {{- end -}}
+  {{- with site.Params.author -}}
+    {{- $website = merge $website (dict "publisher" (dict "@type" "Person" "name" .)) -}}
+  {{- end -}}
+  <script type="application/ld+json">{{ $website | jsonify | safeJS }}</script>
 {{- else if $page.IsNode -}}
   {{/* ===== 一覧ページ（セクション / ターム）: CollectionPage ===== */}}
   <script type="application/ld+json">
@@ -45,8 +39,31 @@
   </script>
 {{- else -}}
   {{/* ===== 記事ページ: BlogPosting / Article ===== */}}
+  {{- $imageSource := $page.Params.image -}}
+  {{- if not $imageSource -}}
+    {{- with $page.Params.images -}}
+      {{- if reflect.IsSlice . -}}
+        {{- $imageSource = index . 0 -}}
+      {{- else -}}
+        {{- $imageSource = . -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if not $imageSource -}}
+    {{- with site.Params.images -}}
+      {{- if reflect.IsSlice . -}}
+        {{- $imageSource = index . 0 -}}
+      {{- else -}}
+        {{- $imageSource = . -}}
+      {{- end -}}
+    {{- else -}}
+      {{- $imageSource = site.Params.ogImage -}}
+    {{- end -}}
+  {{- end -}}
   {{- $image := "" -}}
-  {{- with $page.Params.images -}}{{- $image = (index . 0) | absURL -}}{{- end -}}
+  {{- with $imageSource -}}
+    {{- $image = partial "head/image.html" (dict "Page" $page "Image" .) -}}
+  {{- end -}}
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -78,7 +95,7 @@
     "publisher": {
       "@type": "Organization",
       "name": {{ site.Params.author | default site.Title }}
-      {{- with site.Params.ogImage | default (and $page.Params.images (index $page.Params.images 0)) }},
+      {{- with $image }},
       "logo": {
         "@type": "ImageObject",
         "url": {{ . | absURL }}

@@ -1,0 +1,18 @@
+{{/*
+  Resolve an image URL from a page bundle, the global assets directory,
+  or an absolute/external URL.
+*/}}
+{{- $page := .Page -}}
+{{- $image := .Image -}}
+{{- $result := $image | absURL -}}
+{{- $url := urls.Parse $image -}}
+{{- if not (in (slice "http" "https") $url.Scheme) -}}
+  {{- $resource := $page.Resources.Get $image -}}
+  {{- if not $resource -}}
+    {{- $resource = resources.Get $image -}}
+  {{- end -}}
+  {{- if $resource -}}
+    {{- $result = $resource.Permalink -}}
+  {{- end -}}
+{{- end -}}
+{{- return $result -}}

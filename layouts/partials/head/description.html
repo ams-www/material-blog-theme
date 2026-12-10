@@ -1,0 +1,19 @@
+{{/*
+  Resolve a concise, plain-text description for meta and social metadata.
+  Page description -> page summary -> site description.
+  The homepage uses the site description rather than an arbitrary article.
+*/}}
+{{- $description := "" -}}
+{{- if .IsHome -}}
+  {{- $description = site.Params.description -}}
+{{- else -}}
+  {{- $description = .Description | default (.Summary | plainify | htmlUnescape) | default site.Params.description -}}
+{{- end -}}
+
+{{- $description = $description | plainify | htmlUnescape | replaceRE "\\s+" " " | trim " " -}}
+{{- $limit := int (default 160 site.Params.descriptionLength) -}}
+{{- if and (gt $limit 0) $description -}}
+  {{- $description = $description | truncate $limit -}}
+{{- end -}}
+
+{{- return $description -}}

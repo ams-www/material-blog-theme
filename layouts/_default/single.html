@@ -45,6 +45,9 @@
       {{- end }}
     </header>
 
+    {{/* ブログカバー（アイキャッチ画像）。優先順位・詳細は partial を参照 */}}
+    {{ partial "post-cover.html" . }}
+
     {{/*
       Markdown 内の ## / ### 見出しを h2 / h3 のまま正しい階層として保つ。
       記事タイトルは h1 に固定し、本文は div.content に格納する。

@@ -1,12 +1,12 @@
 {{- define "main" }}
   <md-dialog open type="alert">
-  <div slot="headline">404 - Page not found</div>
-  <form slot="content" id="form-id" method="dialog">
-    OK?
-  </form>
-  <div slot="actions">
-    <md-text-button form="form-id" href="{{ site.Home.RelPermalink }}">Go to Top</md-text-button>
-    <md-text-button form="form-id" onclick="history.back()">Back</md-text-button>
-  </div>
-</md-dialog>
+    <div slot="headline">404 - Page not found</div>
+    <form slot="content" id="form-id" method="dialog">
+      This page could not be found.
+    </form>
+    <div slot="actions">
+      <md-text-button form="form-id" href="{{ site.Home.RelPermalink }}">Go to Top</md-text-button>
+      <md-text-button form="form-id" data-history-back data-fallback-url="{{ site.Home.RelPermalink }}">Back</md-text-button>
+    </div>
+  </md-dialog>
 {{- end }}

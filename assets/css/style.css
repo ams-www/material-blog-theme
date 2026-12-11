@@ -54,7 +54,11 @@ table {
 }
 
 .main {
-  padding: 0px 0px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 672px;
+  margin-inline: auto;
+  padding-inline: 16px;
 }
 
 /* ブログカバー（タイトル直下・見切れなし全体表示） */
@@ -106,7 +110,6 @@ table {
   top: 0;
   z-index: 100;
   background-color: var(--md-sys-color-surface);
-  /* 影の色もMaterialの影（scrimやshadow）を使うとより馴染むよ */
   box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
 }
 
@@ -164,13 +167,21 @@ table {
 }
 
 .no-decoration a {
-  /* 固定の black ではなく、システムカラーの文字色を適用 */
   color: var(--md-sys-color-on-surface);
   text-decoration: none;
 }
 
 .metadata {
   color: var(--md-sys-color-on-surface-variant);
+}
+
+/* JavaScript-enhanced list presentation. */
+.js-enabled .main-content-list {
+  display: flex !important;
+}
+
+.js-enabled md-list.main-content-list {
+  display: block !important;
 }
 
 /* ===== Breadcrumbs (パンくずリスト) ===== */
@@ -205,14 +216,4 @@ table {
 /* ===== Post navigation (prev / next) ===== */
 .post-nav {
   justify-content: space-between;
-}
-
-
-/* ===== Centered page content ===== */
-.main {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 672px;
-  margin-inline: auto;
-  padding-inline: 16px;
 }

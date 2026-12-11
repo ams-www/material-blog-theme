@@ -3,8 +3,8 @@
   <nav class="flex-row flex-space-between no-decoration" style="align-items: center; padding: 0 4px;">
     <div class="header-leading" style="display: flex; min-width: 48px;">
       {{- if not .IsHome }}
-        <md-icon-button onclick="history.back()" aria-label="Back">
-          <md-icon>menu</md-icon>
+        <md-icon-button data-history-back data-fallback-url="{{ site.Home.RelPermalink }}" aria-label="{{ i18n "back" }}">
+          <md-icon>arrow_back</md-icon>
         </md-icon-button>
       {{- end }}
     </div>
@@ -29,8 +29,7 @@
   </nav>
 </header>
 
-<!-- Read Progress Bar-->
-    {{- if not .IsHome }}
-    <md-linear-progress id="reading-progress" value="0" style="width: 100%; --md-linear-progress-active-indicator-height: 4px;"></md-linear-progress>
-    {{- end }}
+{{- if not .IsHome }}
+  <md-linear-progress id="reading-progress" value="0" style="width: 100%; --md-linear-progress-active-indicator-height: 4px;"></md-linear-progress>
+{{- end }}
 </div>

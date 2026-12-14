@@ -30,6 +30,7 @@ enableGitInfo = true
 
 [params]
   author = "Blog Author"
+  description = "HugoとMaterial Designを使った個人ブログです。"
   mainSections = ["posts"]
   DateFormat = "2006/01/02"
   # メタ description / og:description の切り詰め長

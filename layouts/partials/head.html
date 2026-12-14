@@ -1,9 +1,13 @@
 {{/*
   Document head entry point.
 
-  Keep this file as an orchestration layer; metadata, social cards,
-  assets and page scripts live in focused partials.
+  Mark JavaScript availability before the page body is parsed so the
+  enhanced Material list can be shown without waiting for theme.js.
+  Keep metadata, social cards, assets and page scripts in focused partials.
 */}}
+<script>
+  document.documentElement.classList.add("js-enabled");
+</script>
 {{- partial "head/metadata.html" . -}}
 {{- partial "head/opengraph.html" . -}}
 
